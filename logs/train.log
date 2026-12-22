@@ -1,0 +1,28 @@
+========================================================================
+RINE (ECCV 2024) Training | world_size=2 | CUDA_VISIBLE_DEVICES=2,3
+Physical GPU check: local_rank=0 -> NVIDIA GeForce RTX 3090
+progan_train total=20000 -> train=18000, internal_val=2000
+Schedule: epochs=10, per_gpu_batch_size=64 (global=128)
+Optimizer: AdamW(lr=0.001, wd=0.0001) + CosineAnnealingLR
+Loss: BCEWithLogitsLoss + 0.1 * SupCon(temp=0.07)
+========================================================================
+Model params: frozen=303,179,776 | trainable=328,473
+Epoch [01/10] ( 50.0s) | Loss=0.5240 (BCE=0.1468, SupCon=3.7722) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0002 | LR=9.76e-04 *BEST*
+Epoch [02/10] ( 49.2s) | Loss=0.4194 (BCE=0.0543, SupCon=3.6505) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0001 | LR=9.05e-04 *BEST*
+Epoch [03/10] ( 49.5s) | Loss=0.4078 (BCE=0.0455, SupCon=3.6231) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0001 | LR=7.94e-04
+Epoch [04/10] ( 49.7s) | Loss=0.4006 (BCE=0.0399, SupCon=3.6072) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0000 | LR=6.55e-04 *BEST*
+Epoch [05/10] ( 49.9s) | Loss=0.3959 (BCE=0.0359, SupCon=3.6004) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0000 | LR=5.01e-04 *BEST*
+Epoch [06/10] ( 50.0s) | Loss=0.3952 (BCE=0.0355, SupCon=3.5972) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0001 | LR=3.46e-04
+Epoch [07/10] ( 50.0s) | Loss=0.3908 (BCE=0.0316, SupCon=3.5919) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0001 | LR=2.07e-04
+Epoch [08/10] ( 50.0s) | Loss=0.3884 (BCE=0.0298, SupCon=3.5860) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0000 | LR=9.64e-05
+Epoch [09/10] ( 50.0s) | Loss=0.3852 (BCE=0.0274, SupCon=3.5780) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0000 | LR=2.54e-05
+Epoch [10/10] ( 50.1s) | Loss=0.3849 (BCE=0.0271, SupCon=3.5778) | Val ACC=100.00% AP=100.00% AUC=100.00% BCE=0.0000 | LR=1.00e-06
+========================================================================
+Training completed in 498.5s. Best checkpoint: Epoch 5 -> /home/tjl/cv_aigc_rine/checkpoints/best_rine.pt
+Top-5 learned CLIP layer weights (1-indexed):
+  Layer 13: 0.0499
+  Layer 16: 0.0485
+  Layer 14: 0.0472
+  Layer 17: 0.0470
+  Layer 12: 0.0466
+========================================================================

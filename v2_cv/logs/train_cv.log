@@ -1,0 +1,26 @@
+============================================================================
+RINE-CV Training (SRM High-Pass + 16x16 Patch Attn + LayerNorm + LabelSmooth)
+GPUs=2,3 | world_size=2 | NVIDIA GeForce RTX 3090
+progan_train total=20000 -> 18-class train=18000, 2-unseen-class perturbed val=2000
+epochs=8, per_gpu_bs=64 (global=128)
+lr=0.001, lr_alpha=0.01, wd=0.01, label_smoothing=0.05
+============================================================================
+Model params: frozen=303,179,776 | trainable=819,900
+Epoch [01/08] ( 56.7s) | Loss=0.5560 (BCE=0.1863, SC=3.6972) | Val(2-cls stress) ACC= 98.75% AP= 99.94% BCE=0.0601 | g_patch=0.334 g_srm=0.092 *BEST*
+Epoch [02/08] ( 53.8s) | Loss=0.4971 (BCE=0.1369, SC=3.6019) | Val(2-cls stress) ACC= 99.15% AP= 99.99% BCE=0.0509 | g_patch=0.363 g_srm=0.090 *BEST*
+Epoch [03/08] ( 54.2s) | Loss=0.4905 (BCE=0.1314, SC=3.5912) | Val(2-cls stress) ACC= 97.45% AP= 99.98% BCE=0.0733 | g_patch=0.385 g_srm=0.089
+Epoch [04/08] ( 54.6s) | Loss=0.4859 (BCE=0.1279, SC=3.5804) | Val(2-cls stress) ACC= 98.55% AP= 99.96% BCE=0.0598 | g_patch=0.404 g_srm=0.088
+Epoch [05/08] ( 54.8s) | Loss=0.4841 (BCE=0.1263, SC=3.5785) | Val(2-cls stress) ACC= 98.15% AP= 99.97% BCE=0.0651 | g_patch=0.408 g_srm=0.088
+Epoch [06/08] ( 55.1s) | Loss=0.4834 (BCE=0.1257, SC=3.5772) | Val(2-cls stress) ACC= 98.45% AP= 99.98% BCE=0.0622 | g_patch=0.409 g_srm=0.088
+Epoch [07/08] ( 55.2s) | Loss=0.4809 (BCE=0.1239, SC=3.5700) | Val(2-cls stress) ACC= 98.45% AP= 99.99% BCE=0.0600 | g_patch=0.410 g_srm=0.088
+Epoch [08/08] ( 55.3s) | Loss=0.4808 (BCE=0.1237, SC=3.5705) | Val(2-cls stress) ACC= 98.45% AP= 99.99% BCE=0.0610 | g_patch=0.411 g_srm=0.088
+============================================================================
+RINE-CV training completed in 439.8s. Best Epoch: 2
+Learned gates: gate_patch=0.363, gate_srm=0.090
+Top-5 learned CLIP layer weights (1-indexed):
+  Layer 13: 0.0681
+  Layer 14: 0.0615
+  Layer 17: 0.0586
+  Layer 16: 0.0577
+  Layer 12: 0.0566
+============================================================================

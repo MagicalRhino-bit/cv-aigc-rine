@@ -1,0 +1,51 @@
+============================================================================
+RINE-CV 17-Generator Benchmark Eval (10-View TTA) | world_size=2 | GPUs=2,3
+Checkpoint: /home/tjl/cv_aigc_rine/v2_cv/checkpoints/best_rine_cv.pt (best epoch=2, g_patch=0.363, g_srm=0.090)
+============================================================================
+[01/17] progan                   (GAN      ) N=  8000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% | 204.0s (39.2 img/s)
+[02/17] stylegan                 (GAN      ) N= 11982 | ACC= 95.37% AP= 99.96% AUC= 99.96% Real= 99.95% Fake= 90.79% | 300.2s (39.9 img/s)
+[03/17] stylegan2                (GAN      ) N= 15976 | ACC= 91.63% AP= 99.95% AUC= 99.95% Real=100.00% Fake= 83.26% | 398.3s (40.1 img/s)
+[04/17] biggan                   (GAN      ) N=  4000 | ACC= 99.67% AP= 99.99% AUC= 99.99% Real= 99.50% Fake= 99.85% | 100.2s (39.9 img/s)
+[05/17] cyclegan                 (GAN      ) N=  2642 | ACC= 99.28% AP= 99.94% AUC= 99.95% Real= 98.94% Fake= 99.62% |  66.5s (39.8 img/s)
+[06/17] stargan                  (GAN      ) N=  3998 | ACC= 99.17% AP= 99.99% AUC= 99.99% Real= 98.45% Fake= 99.90% | 100.1s (39.9 img/s)
+[07/17] gaugan                   (GAN      ) N= 10000 | ACC= 99.92% AP=100.00% AUC=100.00% Real= 99.84% Fake=100.00% | 249.5s (40.1 img/s)
+[08/17] whichfaceisreal          (GAN      ) N=  2000 | ACC= 99.35% AP= 99.99% AUC= 99.99% Real= 98.70% Fake=100.00% |  51.1s (39.1 img/s)
+[09/17] ADM                      (Diffusion) N= 12000 | ACC= 74.90% AP= 96.73% AUC= 96.77% Real= 99.58% Fake= 50.22% | 299.6s (40.1 img/s)
+[10/17] DALLE2                   (Diffusion) N=  2000 | ACC= 51.60% AP= 77.52% AUC= 81.44% Real= 99.80% Fake=  3.40% |  50.9s (39.3 img/s)
+[11/17] Glide                    (Diffusion) N= 12000 | ACC= 66.38% AP= 92.53% AUC= 92.66% Real= 99.40% Fake= 33.35% | 300.4s (39.9 img/s)
+[12/17] Midjourney               (Diffusion) N= 12000 | ACC= 63.18% AP= 94.48% AUC= 94.95% Real= 99.48% Fake= 26.87% | 300.6s (39.9 img/s)
+[13/17] VQDM                     (Diffusion) N= 12000 | ACC= 91.79% AP= 99.27% AUC= 99.19% Real= 99.50% Fake= 84.08% | 300.8s (39.9 img/s)
+[14/17] sd_xl                    (Diffusion) N=  4000 | ACC= 61.60% AP= 97.40% AUC= 97.84% Real= 99.70% Fake= 23.50% | 100.5s (39.8 img/s)
+[15/17] stable_diffusion_v_1_4   (Diffusion) N= 12000 | ACC= 77.06% AP= 98.30% AUC= 98.59% Real= 99.33% Fake= 54.78% | 298.7s (40.2 img/s)
+[16/17] stable_diffusion_v_1_5   (Diffusion) N= 16000 | ACC= 76.63% AP= 98.20% AUC= 98.47% Real= 99.45% Fake= 53.81% | 396.9s (40.3 img/s)
+[17/17] wukong                   (Diffusion) N= 12000 | ACC= 81.70% AP= 99.00% AUC= 99.10% Real= 99.63% Fake= 63.77% | 297.8s (40.3 img/s)
+
+=========================================================================================
+RINE (ECCV 2024) 17-Generator Cross-Domain Benchmark Summary (10-View TTA)
+=========================================================================================
+Generator                Group       Samples   ACC(%)    AP(%)   AUC(%)  Real(%)  Fake(%)
+-----------------------------------------------------------------------------------------
+progan                   GAN            8000   100.00   100.00   100.00   100.00   100.00
+stylegan                 GAN           11982    95.37    99.96    99.96    99.95    90.79
+stylegan2                GAN           15976    91.63    99.95    99.95   100.00    83.26
+biggan                   GAN            4000    99.67    99.99    99.99    99.50    99.85
+cyclegan                 GAN            2642    99.28    99.94    99.95    98.94    99.62
+stargan                  GAN            3998    99.17    99.99    99.99    98.45    99.90
+gaugan                   GAN           10000    99.92   100.00   100.00    99.84   100.00
+whichfaceisreal          GAN            2000    99.35    99.99    99.99    98.70   100.00
+ADM                      Diffusion     12000    74.90    96.73    96.77    99.58    50.22
+DALLE2                   Diffusion      2000    51.60    77.52    81.44    99.80     3.40
+Glide                    Diffusion     12000    66.38    92.53    92.66    99.40    33.35
+Midjourney               Diffusion     12000    63.18    94.48    94.95    99.48    26.87
+VQDM                     Diffusion     12000    91.79    99.27    99.19    99.50    84.08
+sd_xl                    Diffusion      4000    61.60    97.40    97.84    99.70    23.50
+stable_diffusion_v_1_4   Diffusion     12000    77.06    98.30    98.59    99.33    54.78
+stable_diffusion_v_1_5   Diffusion     16000    76.63    98.20    98.47    99.45    53.81
+wukong                   Diffusion     12000    81.70    99.00    99.10    99.63    63.77
+-----------------------------------------------------------------------------------------
+GAN_Mean                 Summary       58598    98.05    99.98    99.98    99.42    96.68
+Diffusion_Mean           Summary       94000    71.65    94.83    95.45    99.54    43.75
+Overall_Mean             Summary      152598    84.07    97.25    97.58    99.49    68.66
+=========================================================================================
+
+Total RINE-CV benchmark eval time: 63.62 min
