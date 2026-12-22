@@ -207,6 +207,8 @@ def plot_benchmark_acc_ap(rows: List[Dict], save_path: str):
     )
 
     gen_rows = [r for r in rows if r["Group"] in ("GAN", "Diffusion")]
+    if not gen_rows:
+        gen_rows = [r for r in rows if r["Group"] != "Summary" and r["ACC"] is not None]
     names = [r["Generator"] for r in gen_rows]
     # Short readable display labels
     display_map = {
@@ -264,7 +266,8 @@ def plot_benchmark_acc_ap(rows: List[Dict], save_path: str):
         )
 
     ax.set_ylabel("Score (%)", fontsize=10.5, labelpad=6)
-    ax.set_title("Cross-Generator Benchmark Performance (10-View TTA)", fontsize=11.5, fontweight="bold", pad=26)
+    plot_title = "Cross-Generator Benchmark Performance (10-View TTA)" if (0 < n_gan < len(gen_rows)) else "Per-Category Evaluation Performance (ProGAN-Train, 10-View TTA)"
+    ax.set_title(plot_title, fontsize=11.5, fontweight="bold", pad=26)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, rotation=32, ha="right", fontsize=8.8)
     ax.set_ylim(0, 112)
@@ -315,6 +318,7 @@ def main():
     parser = argparse.ArgumentParser(description="RINE 17-Generator 10-View TTA Benchmark Evaluation")
     parser.add_argument("--test_root", type=str, default=TEST_BENCHMARK_ROOT)
     parser.add_argument("--work_dir", type=str, default=os.path.expanduser("~/cv_aigc_rine"))
+    parser.add_argument("--out_dir", type=str, default=None)
     parser.add_argument("--checkpoint", type=str, default=None)
     parser.add_argument("--batch_size", type=int, default=32, help="Per-GPU image batch size (x10 views)")
     parser.add_argument("--num_workers", type=int, default=4)
@@ -325,7 +329,7 @@ def main():
     device = torch.device(f"cuda:{local_rank}")
 
     ckpt_path = args.checkpoint or os.path.join(args.work_dir, "checkpoints", "best_rine.pt")
-    out_dir = os.path.join(args.work_dir, "outputs")
+    out_dir = args.out_dir or os.path.join(args.work_dir, "outputs")
     pred_dir = os.path.join(out_dir, "predictions")
     summary_csv = os.path.join(out_dir, "benchmark_summary.csv")
 

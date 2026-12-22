@@ -126,6 +126,8 @@ def plot_baseline_vs_v2(base_csv: str, v2_rows: List[Dict], save_path: str):
         base_map = {r["Generator"]: r for r in csv.DictReader(f)}
 
     gen_rows = [r for r in v2_rows if r["Group"] in ("GAN", "Diffusion")]
+    if not gen_rows:
+        gen_rows = [r for r in v2_rows if r["Group"] != "Summary" and r["ACC"] is not None]
     display_map = {
         "stable_diffusion_v_1_4": "SD v1.4",
         "stable_diffusion_v_1_5": "SD v1.5",
@@ -153,7 +155,8 @@ def plot_baseline_vs_v2(base_csv: str, v2_rows: List[Dict], save_path: str):
     ]:
         ax.bar(x - width / 2, b_vals, width=width, color=c_base, label=f"Baseline RINE (Mean {b_vals.mean():.2f}%)")
         ax.bar(x + width / 2, v_vals, width=width, color=c_v2, label=f"RINE-CV (Mean {v_vals.mean():.2f}%)")
-        ax.axvline(n_gan - 0.5, color="#BDBDBD", linestyle="-", linewidth=0.8)
+        if 0 < n_gan < len(gen_rows):
+            ax.axvline(n_gan - 0.5, color="#BDBDBD", linestyle="-", linewidth=0.8)
         ax.set_ylabel(metric, fontsize=10.5, labelpad=6)
         ax.set_ylim(0, 114)
         ax.set_yticks([0, 20, 40, 60, 80, 100])
@@ -162,9 +165,11 @@ def plot_baseline_vs_v2(base_csv: str, v2_rows: List[Dict], save_path: str):
         ax.grid(False)
         ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.99), ncol=2, fontsize=9)
 
-    axes[0].text((n_gan - 1) / 2.0, 103.0, "GAN Models", ha="center", fontsize=9, fontweight="bold", color="#333333")
-    axes[0].text(n_gan + (len(gen_rows) - n_gan - 1) / 2.0, 103.0, "Diffusion Models", ha="center", fontsize=9, fontweight="bold", color="#333333")
-    axes[0].set_title("Baseline RINE vs. RINE-CV (SRM + Spatial Patch Attn + Calibration)", fontsize=11.5, fontweight="bold", pad=26)
+    if 0 < n_gan < len(gen_rows):
+        axes[0].text((n_gan - 1) / 2.0, 103.0, "GAN Models", ha="center", fontsize=9, fontweight="bold", color="#333333")
+        axes[0].text(n_gan + (len(gen_rows) - n_gan - 1) / 2.0, 103.0, "Diffusion Models", ha="center", fontsize=9, fontweight="bold", color="#333333")
+    plot_title = "Baseline RINE vs. RINE-CV (SRM + Spatial Patch Attn + Calibration)" if (0 < n_gan < len(gen_rows)) else "Baseline RINE vs. RINE-CV on ProGAN-Train (20 Categories, 10-View TTA)"
+    axes[0].set_title(plot_title, fontsize=11.5, fontweight="bold", pad=26)
 
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(labels, rotation=32, ha="right", fontsize=8.8)
@@ -179,6 +184,7 @@ def main():
     parser = argparse.ArgumentParser(description="RINE-CV 17-Generator 10-View TTA Benchmark Eval")
     parser.add_argument("--test_root", type=str, default=TEST_BENCHMARK_ROOT)
     parser.add_argument("--work_dir", type=str, default=os.path.expanduser("~/cv_aigc_rine/v2_cv"))
+    parser.add_argument("--out_dir", type=str, default=None)
     parser.add_argument("--base_summary", type=str, default=os.path.expanduser("~/cv_aigc_rine/outputs/benchmark_summary.csv"))
     parser.add_argument("--checkpoint", type=str, default=None)
     parser.add_argument("--batch_size", type=int, default=32)
@@ -190,7 +196,7 @@ def main():
     device = torch.device(f"cuda:{local_rank}")
 
     ckpt_path = args.checkpoint or os.path.join(args.work_dir, "checkpoints", "best_rine_cv.pt")
-    out_dir = os.path.join(args.work_dir, "outputs")
+    out_dir = args.out_dir or os.path.join(args.work_dir, "outputs")
     pred_dir = os.path.join(out_dir, "predictions")
     summary_csv = os.path.join(out_dir, "benchmark_summary_v2.csv")
 

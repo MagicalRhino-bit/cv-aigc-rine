@@ -99,6 +99,12 @@ cv-aigc-rine/
 ### 256-d 特征流形（2D PCA）与 Diffusion 概率校准分布
 ![Feature Space & Calibration](v2_cv/outputs/cv_feature_calibration.png)
 
+### ProGAN-Train 20 类别评测结果（10-View TTA，20,000 张）
+- **Baseline RINE**：20 类均达到 `100.00% ACC / 100.00% AP / 100.00% AUC`（详见 `outputs_progan_train/benchmark_summary.csv`）。
+- **RINE-CV (`v2_cv`)**：19 类（含训练期留出未见类别 `train`、`tvmonitor`）达到 `100.00% ACC / 100.00% AP`，`person` 类 `99.90% ACC`（20,000 张仅误判 1 张），总均值 `100.00% ACC / 100.00% AP`（详见 `v2_cv/outputs_progan_train/benchmark_summary_v2.csv`）。
+
+![ProGAN-Train Comparison](v2_cv/outputs_progan_train/benchmark_comparison.png)
+
 ---
 
 ## 快速运行
