@@ -1,8 +1,6 @@
-# RINE & RINE-CV: Cross-Generator AI-Generated Image Detection
+# RINE & RINE-CV: AI-Generated Image Detection
 
-基于 **RINE (ECCV 2024)** 的真假图像检测与跨生成器泛化评测工程，以及融入《计算机视觉》核心课程思想的增强版 **RINE-CV (`v2_cv/`)**。
-
-项目仅在 **ProGAN (20,000 张)** 单源训练集上训练，零样本评测涵盖 **8 个 GAN + 9 个 Diffusion（共 17 个生成模型、152,598 张图像）** 的跨领域基准测试集。
+基于 **RINE (ECCV 2024)** 的真假图像检测工程，以及融入《计算机视觉》核心课程思想的增强版 **RINE-CV (`v2_cv/`)**。完整多轮实验与消融记录见 [`EXPERIMENTS_SUMMARY.md`](EXPERIMENTS_SUMMARY.md)。
 
 ---
 
@@ -13,26 +11,24 @@ cv-aigc-rine/
 ├── dataset.py                    # 递归数据加载、大小写无关后缀、原像素循环平铺、训练增强与 10-View TTA
 ├── model.py                      # Baseline RINE: 冻结 CLIP ViT-L/14 + 24 层 TIE 融合 + SupCon 损失
 ├── train.py                      # 双卡 DDP + bf16 混合精度训练与内部验证选优
-├── eval_benchmark.py             # 17 个生成模型 10-View TTA 基准评测与学术绘图
+├── eval_benchmark.py             # 10-View TTA 评测与学术绘图（支持 --out_dir 与通用目录）
 ├── run.sh                        # Baseline 一键训练与评测脚本（锁定物理 GPU 2,3）
 ├── checkpoints/                  # Baseline 最优/末轮轻量 Head 权重（~1.3 MB/个）
-├── logs/                         # Baseline 训练与评测日志
-├── outputs/                      # Baseline 17 集基准汇总表
-│   └── benchmark_summary.csv
+├── logs/                         # Baseline 训练与 ProGAN-Train 评测日志
 ├── outputs_progan_train/         # Baseline ProGAN-Train 20 类评测结果与图表
 │   ├── benchmark_summary.csv
 │   ├── benchmark_acc_ap.png
 │   └── layer_weights.png
+├── EXPERIMENTS_SUMMARY.md        # 全部实验尝试与 CV 课程分析总结
 └── v2_cv/                        # 计算机视觉课程增强版 RINE-CV
     ├── model_cv.py               # SRM 固定高通残差分支 + 16x16 ViT 空间 Patch 注意力 + 逐层 LayerNorm
-    ├── train_cv.py               # 留出 2 个未见类别抗退化验证 + Label Smoothing (0.05) + alpha 10x LR
-    ├── eval_cv.py                # 17 集 / 自定义集 10-View TTA 同口径评测与 Baseline 对比绘图
-    ├── cv_analysis.py            # 2D FFT 频谱、SRM/Patch 注意力热力图、2D PCA 流形与概率校准分析
-    ├── run_v2.sh                 # RINE-CV 一键训练、评测与诊断分析脚本
+    ├── train_cv.py               # 开放集代价敏感 BCE (pos_weight=4.0) + 留出 2 类压力验证
+    ├── eval_cv.py                # 10-View TTA 评测与 Baseline 对比绘图
+    ├── eval_cv_fast.py           # 单视角 CenterCrop 快速评测脚本
+    ├── cv_analysis.py            # 2D FFT 频谱、SRM/Patch 注意力热力图、2D PCA 流形分析
+    ├── run_v2.sh                 # RINE-CV 一键运行脚本
     ├── checkpoints/              # RINE-CV 最优/末轮轻量 Head 权重（~3.3 MB/个）
-    ├── logs/                     # RINE-CV 训练、评测与分析日志
-    ├── outputs/                  # RINE-CV 17 集基准汇总表
-    │   └── benchmark_summary_v2.csv
+    ├── logs/                     # RINE-CV 训练与 ProGAN-Train 评测日志
     └── outputs_progan_train/     # RINE-CV ProGAN-Train 20 类评测结果与图表
         ├── benchmark_summary_v2.csv
         ├── benchmark_comparison.png
@@ -52,41 +48,16 @@ cv-aigc-rine/
 ### 2. RINE-CV (`v2_cv/`) 课程增强改进
 1. **传统空间高通滤波融合（SRM Filter Bank）**：在亮度通道上固定 3 组零均值 5×5 高通残差核（离散拉普拉斯、3×3 SRM 残差、5×5 三阶 SRM 残差，截断 $T=3$），经轻量 3 层 CNN 与 CLIP 特征做可学习门控融合（配合 25% 模态丢弃防止过拟合）。
 2. **局部空间纹理与可解释性（16×16 Spatial Patch Attention）**：复用 24 层空间 Patch Token 进行注意力池化捕捉局部伪影纹理，同时输出 16×16 空间热力图。
-3. **特征流形对齐与开放集置信度校准**：逐层 `LayerNorm(1024)` + `alpha` 10× 学习率 + **开放集代价敏感 BCE (`pos_weight=4.0`)** + `Label Smoothing (0.05)` + 留出 2 个未见类别（`train`, `tvmonitor`）抗退化验证选优，缓解单源训练在未见扩散域上的阈值保守偏移。
+3. **特征流形对齐与开放集置信度校准**：逐层 `LayerNorm(1024)` + `alpha` 10× 学习率 + **开放集代价敏感 BCE (`pos_weight=4.0`)** + `Label Smoothing (0.05)` + 留出 2 个未见类别（`train`, `tvmonitor`）抗退化验证选优。
 
 ---
 
-## 17 跨生成器基准评测结果（10-View TTA）
+## ProGAN-Train 20 类别评测结果（10-View TTA，20,000 张）
 
-| Generator | Group | Samples | Base ACC (%) | **RINE-CV ACC (%)** | Base AP (%) | **RINE-CV AP (%)** | Base AUC (%) | **RINE-CV AUC (%)** |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `progan` | GAN | 8,000 | 100.00 | **100.00** | 100.00 | **100.00** | 100.00 | **100.00** |
-| `stylegan` | GAN | 11,982 | 96.52 | 95.37 | 99.88 | **99.96** | 99.88 | **99.96** |
-| `stylegan2` | GAN | 15,976 | 91.22 | **91.63** | 99.50 | **99.95** | 99.45 | **99.95** |
-| `biggan` | GAN | 4,000 | 99.50 | **99.67** | 99.98 | **99.99** | 99.98 | **99.99** |
-| `cyclegan` | GAN | 2,642 | 99.02 | **99.28** | 99.98 | 99.94 | 99.98 | 99.95 |
-| `stargan` | GAN | 3,998 | 97.75 | **99.17** | 100.00 | 99.99 | 100.00 | 99.99 |
-| `gaugan` | GAN | 10,000 | 99.94 | 99.92 | 100.00 | **100.00** | 100.00 | **100.00** |
-| `whichfaceisreal` | GAN | 2,000 | 99.05 | **99.35** | 99.99 | **99.99** | 99.99 | **99.99** |
-| `ADM` | Diffusion | 12,000 | 76.63 | 74.90 | 94.80 | **96.73** | 94.47 | **96.77** |
-| `DALLE2` | Diffusion | 2,000 | 51.85 | 51.60 | 62.46 | **77.52** | 62.15 | **81.44** |
-| `Glide` | Diffusion | 12,000 | 62.94 | **66.38** | 85.33 | **92.53** | 85.23 | **92.66** |
-| `Midjourney` | Diffusion | 12,000 | 65.68 | 63.18 | 93.05 | **94.48** | 93.62 | **94.95** |
-| `VQDM` | Diffusion | 12,000 | 93.11 | 91.79 | 98.90 | **99.27** | 98.76 | **99.19** |
-| `sd_xl` | Diffusion | 4,000 | 60.35 | **61.60** | 94.94 | **97.40** | 95.40 | **97.84** |
-| `stable_diffusion_v_1_4` | Diffusion | 12,000 | 85.95 | 77.06 | 98.56 | 98.30 | 98.69 | 98.59 |
-| `stable_diffusion_v_1_5` | Diffusion | 16,000 | 85.72 | 76.63 | 98.37 | 98.20 | 98.48 | 98.47 |
-| `wukong` | Diffusion | 12,000 | 88.20 | 81.70 | 98.99 | **99.00** | 99.00 | **99.10** |
-| **GAN Mean (8)** | **Summary** | **58,598** | 97.88 | **98.05** | 99.92 | **99.98** | 99.91 | **99.98** |
-| **Diffusion Mean (9)** | **Summary** | **94,000** | 74.49 | 71.65 | 91.71 | **94.83** | 91.76 | **95.45** |
-| **Overall Mean (17)** | **Summary** | **152,598** | 85.50 | 84.07 | 95.57 | **97.25** | 95.59 | **97.58** |
-
----
-
-## 可视化分析（ProGAN-Train 20 类别评测，10-View TTA，20,000 张）
-
-- **Baseline RINE**：20 类均达到 `100.00% ACC / 100.00% AP / 100.00% AUC`（详见 `outputs_progan_train/benchmark_summary.csv`）。
-- **RINE-CV (`v2_cv`)**：19 类（含训练期留出未见类别 `train`、`tvmonitor`）达到 `100.00% ACC / 100.00% AP`，`person` 类 `99.90% ACC`（20,000 张仅误判 1 张），总均值 `100.00% ACC / 100.00% AP`（详见 `v2_cv/outputs_progan_train/benchmark_summary_v2.csv`）。
+| 模型 | 评测样本数 | Mean ACC (%) | Mean AP (%) | Mean ROC-AUC (%) | Real_ACC (%) | Fake_ACC (%) | 备注 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| **Baseline RINE** | 20,000 | **100.00** | **100.00** | **100.00** | 100.00 | 100.00 | 全部 20 类均 100.00% |
+| **RINE-CV (`v2_cv`)** | 20,000 | **100.00** | **100.00** | **100.00** | 99.99 | 100.00 | 19 类 100.00%（含未见验证类 `train`、`tvmonitor`），`person` 类 99.90% |
 
 ### Baseline vs. RINE-CV 20 类别对比
 ![ProGAN-Train Comparison](v2_cv/outputs_progan_train/benchmark_comparison.png)
@@ -104,9 +75,18 @@ cv-aigc-rine/
 ```bash
 pip install -r requirements.txt
 
-# 1. 运行 Baseline RINE 训练与 17 集 10-View TTA 评测（锁定 GPU 2,3）
-bash run.sh
+# 1. Baseline RINE 评测（以 ProGAN-Train 为例）
+torchrun --nproc_per_node=2 eval_benchmark.py \
+    --test_root /data/jdyuan/CV/train/progan_train \
+    --work_dir "$PWD" \
+    --out_dir "$PWD/outputs_progan_train" \
+    --checkpoint "$PWD/checkpoints/best_rine.pt"
 
-# 2. 运行 RINE-CV 课程增强版训练、17 集评测与 CV 诊断分析
-bash v2_cv/run_v2.sh
+# 2. RINE-CV 评测（以 ProGAN-Train 为例）
+torchrun --nproc_per_node=2 v2_cv/eval_cv.py \
+    --test_root /data/jdyuan/CV/train/progan_train \
+    --work_dir "$PWD/v2_cv" \
+    --out_dir "$PWD/v2_cv/outputs_progan_train" \
+    --base_summary "$PWD/outputs_progan_train/benchmark_summary.csv" \
+    --checkpoint "$PWD/v2_cv/checkpoints/best_rine_cv.pt"
 ```
