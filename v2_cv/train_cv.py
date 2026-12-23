@@ -63,9 +63,7 @@ def build_leave_classes_out_split(
     train_root: str = TRAIN_ROOT,
     val_classes: Tuple[str, ...] = ("train", "tvmonitor"),
 ) -> Tuple[List[Tuple[str, int, str]], List[Tuple[str, int, str]], int]:
-    """Leave-2-Classes-Out split from progan_train (never touches any test set).
-    Evaluates unseen semantic category generalization during checkpoint selection.
-    """
+    """Leave-2-Classes-Out split from progan_train (never touches any test set)."""
     samples, has_labels = scan_image_directory(train_root)
     if not has_labels:
         raise RuntimeError(f"No labeled samples found under {train_root}")
@@ -82,10 +80,7 @@ def build_leave_classes_out_split(
 
 
 class PerturbedValDataset(Dataset):
-    """Deterministic degradation-stress validation dataset on unseen ProGAN classes.
-    Applies fixed per-sample JPEG / mild Gaussian blur stress so checkpoint selection
-    reflects true robustness rather than saturating at 100.00% on clean in-domain images.
-    """
+    """Deterministic degradation-stress validation on 2 unseen ProGAN classes."""
 
     def __init__(self, samples: List[Tuple[str, int, str]], crop_size: int = 224):
         self.samples = samples
@@ -101,7 +96,6 @@ class PerturbedValDataset(Dataset):
         path, label, rel_path = self.samples[idx]
         with Image.open(path) as img:
             img = img.convert("RGB")
-            # Deterministic degradation schedule by index (clean / JPEG / blur+JPEG)
             mode = idx % 3
             if mode == 1:
                 buf = io.BytesIO()
@@ -177,7 +171,7 @@ def evaluate_val(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="RINE-CV DDP Training on GPUs 2,3")
+    parser = argparse.ArgumentParser(description="RINE-CV Open-Set Cost-Sensitive DDP Training on GPUs 2,3")
     parser.add_argument("--train_root", type=str, default=TRAIN_ROOT)
     parser.add_argument("--work_dir", type=str, default=os.path.expanduser("~/cv_aigc_rine/v2_cv"))
     parser.add_argument("--backbone", type=str, default="openai/clip-vit-large-patch14")
@@ -187,6 +181,7 @@ def main():
     parser.add_argument("--lr_alpha", type=float, default=1e-2)
     parser.add_argument("--weight_decay", type=float, default=1e-2)
     parser.add_argument("--label_smoothing", type=float, default=0.05)
+    parser.add_argument("--pos_weight", type=float, default=4.0, help="Open-Set asymmetric positive cost weight")
     parser.add_argument("--supcon_weight", type=float, default=0.1)
     parser.add_argument("--supcon_temp", type=float, default=0.07)
     parser.add_argument("--num_workers", type=int, default=4)
@@ -210,13 +205,13 @@ def main():
     )
 
     if rank == 0:
-        print("=" * 76)
-        print(f"RINE-CV Training (SRM High-Pass + 16x16 Patch Attn + LayerNorm + LabelSmooth)")
+        print("=" * 78)
+        print("RINE-CV Training (SRM + 16x16 Patch Attn + Per-Layer LN + Open-Set Cost BCE)")
         print(f"GPUs={os.environ['CUDA_VISIBLE_DEVICES']} | world_size={world_size} | {torch.cuda.get_device_name(device)}")
-        print(f"progan_train total={total_samples} -> 18-class train={len(train_samples)}, 2-unseen-class perturbed val={len(val_samples)}")
-        print(f"epochs={args.epochs}, per_gpu_bs={args.batch_size} (global={args.batch_size * world_size})")
-        print(f"lr={args.lr}, lr_alpha={args.lr_alpha}, wd={args.weight_decay}, label_smoothing={args.label_smoothing}")
-        print("=" * 76, flush=True)
+        print(f"progan_train={total_samples} -> 18-class train={len(train_samples)}, 2-unseen-class stress_val={len(val_samples)}")
+        print(f"epochs={args.epochs}, bs={args.batch_size}/GPU, lr={args.lr}, lr_alpha={args.lr_alpha}, wd={args.weight_decay}")
+        print(f"Open-Set Cost-Sensitive Loss: pos_weight={args.pos_weight}, label_smoothing={args.label_smoothing}")
+        print("=" * 78, flush=True)
 
     train_transform = FidelityTrainTransform(
         crop_size=224,
@@ -244,7 +239,6 @@ def main():
 
     model = RINE_CV_Model(backbone_name=args.backbone, dropout=0.3, srm_drop_prob=0.25).to(device)
 
-    # Separate parameter groups: higher lr for alpha/gates, no wd for norms/biases
     fast_params, decay_params, no_decay_params = [], [], []
     for name, p in model.named_parameters():
         if not p.requires_grad:
@@ -261,12 +255,10 @@ def main():
         train_n = sum(p.numel() for p in model.parameters() if p.requires_grad)
         print(f"Model params: frozen={frozen_n:,} | trainable={train_n:,}", flush=True)
 
-    if world_size > 1:
-        ddp_model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False)
-    else:
-        ddp_model = model
+    ddp_model = DDP(model, device_ids=[local_rank], output_device=local_rank, find_unused_parameters=False) if world_size > 1 else model
 
-    bce_criterion = nn.BCEWithLogitsLoss()
+    # Open-Set Cost-Sensitive BCE: compensates for closed Real vs. open-set single-source Fake prior
+    bce_criterion = nn.BCEWithLogitsLoss(pos_weight=torch.tensor([args.pos_weight], device=device))
     supcon_criterion = SupervisedContrastiveLoss(temperature=args.supcon_temp)
 
     optimizer = torch.optim.AdamW(
@@ -276,8 +268,7 @@ def main():
             {"params": fast_params, "lr": args.lr_alpha, "weight_decay": 0.0},
         ]
     )
-    total_steps = args.epochs * len(train_loader)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=total_steps, eta_min=1e-6)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs * len(train_loader), eta_min=1e-6)
 
     best_score = -1.0
     best_bce = float("inf")
@@ -301,7 +292,6 @@ def main():
             images = images.to(device, non_blocking=True)
             labels_dev = labels.to(device, non_blocking=True)
 
-            # Label smoothing prevents over-confident logits on ProGAN
             eps = args.label_smoothing
             smooth_targets = labels_dev.float() * (1.0 - eps) + 0.5 * eps
 
@@ -321,26 +311,14 @@ def main():
             running_supcon += float(loss_supcon.item())
             num_batches += 1
 
-        loss_tensor = torch.tensor(
-            [running_total, running_bce, running_supcon, float(num_batches)],
-            dtype=torch.float64,
-            device=device,
-        )
+        loss_tensor = torch.tensor([running_total, running_bce, running_supcon, float(num_batches)], dtype=torch.float64, device=device)
         if world_size > 1:
             dist.all_reduce(loss_tensor, op=dist.ReduceOp.SUM)
         avg_total = float(loss_tensor[0] / loss_tensor[3])
         avg_bce = float(loss_tensor[1] / loss_tensor[3])
         avg_supcon = float(loss_tensor[2] / loss_tensor[3])
 
-        val_metrics = evaluate_val(
-            raw_model,
-            val_samples,
-            batch_size=args.batch_size * 2,
-            num_workers=args.num_workers,
-            device=device,
-            rank=rank,
-            world_size=world_size,
-        )
+        val_metrics = evaluate_val(raw_model, val_samples, args.batch_size * 2, args.num_workers, device, rank, world_size)
         elapsed = time.time() - t0
         cur_lr = optimizer.param_groups[0]["lr"]
 
@@ -366,9 +344,7 @@ def main():
             history.append(row)
 
             score = val_metrics["acc"] + val_metrics["ap"]
-            is_best = (score > best_score + 1e-6) or (
-                abs(score - best_score) <= 1e-6 and val_metrics["bce"] < best_bce
-            )
+            is_best = (score > best_score + 1e-6) or (abs(score - best_score) <= 1e-6 and val_metrics["bce"] < best_bce)
 
             ckpt_payload = {
                 "epoch": epoch,
@@ -377,6 +353,7 @@ def main():
                 "layer_weights": lw,
                 "gate_patch": g_patch,
                 "gate_srm": g_srm,
+                "pos_weight": args.pos_weight,
                 "val_metrics": val_metrics,
             }
             torch.save(ckpt_payload, os.path.join(ckpt_dir, "last_rine_cv.pt"))
@@ -393,7 +370,8 @@ def main():
                 f"Epoch [{epoch:02d}/{args.epochs:02d}] ({elapsed:5.1f}s) | "
                 f"Loss={avg_total:.4f} (BCE={avg_bce:.4f}, SC={avg_supcon:.4f}) | "
                 f"Val(2-cls stress) ACC={val_metrics['acc']*100:6.2f}% AP={val_metrics['ap']*100:6.2f}% "
-                f"BCE={val_metrics['bce']:.4f} | g_patch={g_patch:.3f} g_srm={g_srm:.3f}{marker}",
+                f"R={val_metrics['real_acc']*100:5.1f}% F={val_metrics['fake_acc']*100:5.1f}% BCE={val_metrics['bce']:.4f} | "
+                f"g_patch={g_patch:.3f} g_srm={g_srm:.3f}{marker}",
                 flush=True,
             )
 
@@ -405,17 +383,14 @@ def main():
             writer = csv.DictWriter(f, fieldnames=list(history[0].keys()))
             writer.writeheader()
             writer.writerows(history)
-
         best_ckpt = torch.load(os.path.join(ckpt_dir, "best_rine_cv.pt"), map_location="cpu")
         lw = np.array(best_ckpt["layer_weights"])
         top5 = np.argsort(lw)[::-1][:5]
-        print("=" * 76)
+        print("=" * 78)
         print(f"RINE-CV training completed in {time.time() - t_start:.1f}s. Best Epoch: {best_epoch}")
         print(f"Learned gates: gate_patch={best_ckpt['gate_patch']:.3f}, gate_srm={best_ckpt['gate_srm']:.3f}")
-        print("Top-5 learned CLIP layer weights (1-indexed):")
-        for idx in top5:
-            print(f"  Layer {idx + 1:02d}: {lw[idx]:.4f}")
-        print("=" * 76, flush=True)
+        print("Top-5 layers:", [(int(i + 1), round(float(lw[i]), 4)) for i in top5])
+        print("=" * 78, flush=True)
 
     if world_size > 1:
         dist.destroy_process_group()

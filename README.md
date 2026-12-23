@@ -52,7 +52,7 @@ cv-aigc-rine/
 ### 2. RINE-CV (`v2_cv/`) 课程增强改进
 1. **传统空间高通滤波融合（SRM Filter Bank）**：在亮度通道上固定 3 组零均值 5×5 高通残差核（离散拉普拉斯、3×3 SRM 残差、5×5 三阶 SRM 残差，截断 $T=3$），经轻量 3 层 CNN 与 CLIP 特征做可学习门控融合（配合 25% 模态丢弃防止过拟合）。
 2. **局部空间纹理与可解释性（16×16 Spatial Patch Attention）**：复用 24 层空间 Patch Token 进行注意力池化捕捉局部伪影纹理，同时输出 16×16 空间热力图。
-3. **特征流形对齐与置信度校准**：逐层 `LayerNorm(1024)` + `alpha` 10× 学习率 + `Label Smoothing (0.05)` + 留出 2 个未见类别（`train`, `tvmonitor`）抗退化验证选优。
+3. **特征流形对齐与开放集置信度校准**：逐层 `LayerNorm(1024)` + `alpha` 10× 学习率 + **开放集代价敏感 BCE (`pos_weight=4.0`)** + `Label Smoothing (0.05)` + 留出 2 个未见类别（`train`, `tvmonitor`）抗退化验证选优，缓解单源训练在未见扩散域上的阈值保守偏移。
 
 ---
 

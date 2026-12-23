@@ -1,27 +1,27 @@
 ============================================================================
 RINE-CV 17-Generator Benchmark Eval (10-View TTA) | world_size=2 | GPUs=2,3
-Checkpoint: /home/tjl/cv_aigc_rine/v2_cv/checkpoints/best_rine_cv.pt (best epoch=2, g_patch=0.363, g_srm=0.090)
+Checkpoint: /home/tjl/cv_aigc_rine/v2_cv/checkpoints/best_rine_cv.pt (best epoch=2, g_patch=0.348, g_srm=0.104)
 ============================================================================
-[01/20] airplane                 (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  29.9s (33.4 img/s)
-[02/20] bicycle                  (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  25.9s (38.6 img/s)
-[03/20] bird                     (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  25.8s (38.8 img/s)
-[04/20] boat                     (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  25.8s (38.7 img/s)
-[05/20] bottle                   (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.1s (38.4 img/s)
-[06/20] bus                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.0s (38.4 img/s)
-[07/20] car                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.1s (38.3 img/s)
-[08/20] cat                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.2s (38.2 img/s)
-[09/20] chair                    (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.1s (38.3 img/s)
-[10/20] cow                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.1s (38.3 img/s)
-[11/20] diningtable              (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.0s (38.4 img/s)
-[12/20] dog                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.2s (38.1 img/s)
-[13/20] horse                    (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.1s (38.3 img/s)
-[14/20] motorbike                (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.2s (38.2 img/s)
-[15/20] person                   (Other    ) N=  1000 | ACC= 99.90% AP=100.00% AUC=100.00% Real= 99.80% Fake=100.00% |  26.2s (38.1 img/s)
-[16/20] pottedplant              (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.3s (38.1 img/s)
-[17/20] sheep                    (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.3s (38.0 img/s)
-[18/20] sofa                     (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.1s (38.3 img/s)
-[19/20] train                    (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.2s (38.2 img/s)
-[20/20] tvmonitor                (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.0s (38.4 img/s)
+[01/20] airplane                 (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  29.6s (33.8 img/s)
+[02/20] bicycle                  (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.5s (37.7 img/s)
+[03/20] bird                     (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.8s (37.3 img/s)
+[04/20] boat                     (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.8s (37.3 img/s)
+[05/20] bottle                   (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.7s (37.4 img/s)
+[06/20] bus                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.9s (37.1 img/s)
+[07/20] car                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.9s (37.2 img/s)
+[08/20] cat                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.9s (37.2 img/s)
+[09/20] chair                    (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.7s (37.4 img/s)
+[10/20] cow                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.8s (37.3 img/s)
+[11/20] diningtable              (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  27.0s (37.1 img/s)
+[12/20] dog                      (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.9s (37.2 img/s)
+[13/20] horse                    (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.9s (37.2 img/s)
+[14/20] motorbike                (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.8s (37.3 img/s)
+[15/20] person                   (Other    ) N=  1000 | ACC= 99.90% AP=100.00% AUC=100.00% Real= 99.80% Fake=100.00% |  26.8s (37.3 img/s)
+[16/20] pottedplant              (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.9s (37.2 img/s)
+[17/20] sheep                    (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.8s (37.3 img/s)
+[18/20] sofa                     (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.8s (37.4 img/s)
+[19/20] train                    (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.8s (37.3 img/s)
+[20/20] tvmonitor                (Other    ) N=  1000 | ACC=100.00% AP=100.00% AUC=100.00% Real=100.00% Fake=100.00% |  26.6s (37.5 img/s)
 
 =========================================================================================
 RINE (ECCV 2024) 17-Generator Cross-Domain Benchmark Summary (10-View TTA)
@@ -51,4 +51,4 @@ tvmonitor                Other          1000   100.00   100.00   100.00   100.00
 Overall_Mean             Summary       20000   100.00   100.00   100.00    99.99   100.00
 =========================================================================================
 
-Total RINE-CV benchmark eval time: 8.78 min
+Total RINE-CV benchmark eval time: 9.00 min
