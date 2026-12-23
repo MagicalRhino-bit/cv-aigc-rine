@@ -17,25 +17,26 @@ cv-aigc-rine/
 ├── run.sh                        # Baseline 一键训练与评测脚本（锁定物理 GPU 2,3）
 ├── checkpoints/                  # Baseline 最优/末轮轻量 Head 权重（~1.3 MB/个）
 ├── logs/                         # Baseline 训练与评测日志
-├── outputs/                      # Baseline 汇总表与学术图表
+├── outputs/                      # Baseline 17 集基准汇总表
+│   └── benchmark_summary.csv
+├── outputs_progan_train/         # Baseline ProGAN-Train 20 类评测结果与图表
 │   ├── benchmark_summary.csv
-│   ├── layer_weights.png
-│   └── benchmark_acc_ap.png
+│   ├── benchmark_acc_ap.png
+│   └── layer_weights.png
 └── v2_cv/                        # 计算机视觉课程增强版 RINE-CV
     ├── model_cv.py               # SRM 固定高通残差分支 + 16x16 ViT 空间 Patch 注意力 + 逐层 LayerNorm
     ├── train_cv.py               # 留出 2 个未见类别抗退化验证 + Label Smoothing (0.05) + alpha 10x LR
-    ├── eval_cv.py                # 17 集 10-View TTA 同口径评测与 Baseline 对比绘图
+    ├── eval_cv.py                # 17 集 / 自定义集 10-View TTA 同口径评测与 Baseline 对比绘图
     ├── cv_analysis.py            # 2D FFT 频谱、SRM/Patch 注意力热力图、2D PCA 流形与概率校准分析
     ├── run_v2.sh                 # RINE-CV 一键训练、评测与诊断分析脚本
     ├── checkpoints/              # RINE-CV 最优/末轮轻量 Head 权重（~3.3 MB/个）
     ├── logs/                     # RINE-CV 训练、评测与分析日志
-    └── outputs/                  # RINE-CV 汇总表与全套 CV 分析图表
+    ├── outputs/                  # RINE-CV 17 集基准汇总表
+    │   └── benchmark_summary_v2.csv
+    └── outputs_progan_train/     # RINE-CV ProGAN-Train 20 类评测结果与图表
         ├── benchmark_summary_v2.csv
         ├── benchmark_comparison.png
-        ├── layer_weights_v2.png
-        ├── cv_fft_spectrum.png
-        ├── cv_srm_patch_vis.png
-        └── cv_feature_calibration.png
+        └── layer_weights_v2.png
 ```
 
 ---
@@ -82,28 +83,19 @@ cv-aigc-rine/
 
 ---
 
-## 可视化分析
+## 可视化分析（ProGAN-Train 20 类别评测，10-View TTA，20,000 张）
 
-### Baseline vs. RINE-CV 跨生成器对比
-![Benchmark Comparison](v2_cv/outputs/benchmark_comparison.png)
-
-### 学到的 CLIP ViT-L/14 24 层权重分布（RINE-CV）
-![Layer Weights](v2_cv/outputs/layer_weights_v2.png)
-
-### 2D FFT 径向功率谱分析（Real vs. GAN vs. Diffusion）
-![FFT Spectrum](v2_cv/outputs/cv_fft_spectrum.png)
-
-### SRM 5×5 高通残差与 ViT 16×16 空间注意力热力图
-![SRM & Patch Attention](v2_cv/outputs/cv_srm_patch_vis.png)
-
-### 256-d 特征流形（2D PCA）与 Diffusion 概率校准分布
-![Feature Space & Calibration](v2_cv/outputs/cv_feature_calibration.png)
-
-### ProGAN-Train 20 类别评测结果（10-View TTA，20,000 张）
 - **Baseline RINE**：20 类均达到 `100.00% ACC / 100.00% AP / 100.00% AUC`（详见 `outputs_progan_train/benchmark_summary.csv`）。
 - **RINE-CV (`v2_cv`)**：19 类（含训练期留出未见类别 `train`、`tvmonitor`）达到 `100.00% ACC / 100.00% AP`，`person` 类 `99.90% ACC`（20,000 张仅误判 1 张），总均值 `100.00% ACC / 100.00% AP`（详见 `v2_cv/outputs_progan_train/benchmark_summary_v2.csv`）。
 
+### Baseline vs. RINE-CV 20 类别对比
 ![ProGAN-Train Comparison](v2_cv/outputs_progan_train/benchmark_comparison.png)
+
+### Baseline RINE 20 类别 ACC & AP
+![ProGAN-Train Baseline](outputs_progan_train/benchmark_acc_ap.png)
+
+### 学到的 CLIP ViT-L/14 24 层权重分布（RINE-CV）
+![Layer Weights](v2_cv/outputs_progan_train/layer_weights_v2.png)
 
 ---
 
